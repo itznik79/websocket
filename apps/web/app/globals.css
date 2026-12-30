@@ -1,0 +1,27 @@
+@import "tailwindcss";
+
+/* Premium dark/glassy theme tokens. The chat UI (Phase 6) builds on these. */
+@theme {
+  --color-bg: #0a0a0f;
+  --color-surface: #13131c;
+  --color-border: #262636;
+  --color-accent: #6366f1;
+  --color-accent-soft: #818cf8;
+  --font-sans: ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
+}
+
+html,
+body {
+  background-color: var(--color-bg);
+  color: #e5e7eb;
+  font-family: var(--font-sans);
+  -webkit-font-smoothing: antialiased;
+}
+
+/* Subtle ambient gradient backdrop for the dark theme. */
+body {
+  min-height: 100dvh;
+  background-image:
+    radial-gradient(60rem 60rem at 20% -10%, rgba(99, 102, 241, 0.12), transparent 60%),
+    radial-gradient(50rem 50rem at 100% 0%, rgba(129, 140, 248, 0.1), transparent 55%);
+}

@@ -1,0 +1,43 @@
+# Local development infrastructure for the realtime chat app.
+# Phase 1: Postgres (durable store) + Redis (realtime pub/sub, presence, cache, rate limiting).
+# Nothing app-specific here yet — the backend/web connect to these via env vars.
+
+services:
+  postgres:
+    image: postgres:16-alpine
+    container_name: chat_postgres
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: chat
+      POSTGRES_PASSWORD: chat
+      POSTGRES_DB: chat
+    ports:
+      # Host 5544 -> container 5432 (remapped to avoid clashing with other local Postgres instances)
+      - "5544:5432"
+    volumes:
+      - chat_pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U chat -d chat"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+  redis:
+    image: redis:7-alpine
+    container_name: chat_redis
+    restart: unless-stopped
+    command: ["redis-server", "--appendonly", "yes"]
+    ports:
+      # Host 6399 -> container 6379 (remapped to avoid clashing with other local Redis instances)
+      - "6399:6379"
+    volumes:
+      - chat_redisdata:/data
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+volumes:
+  chat_pgdata:
+  chat_redisdata:
