@@ -9,8 +9,8 @@ project runnable, tested, and documented before the next begins. Authoritative b
 | ----- | ----- | ------ |
 | 1 | Project setup (scaffold) | ✅ done |
 | 2 | DB & backend foundation | ✅ done |
-| 3 | Auth & REST APIs | ⬜ not started |
-| 4 | WebSocket foundation | ⬜ not started |
+| 3 | Auth & REST APIs | ✅ done (automated); manual real-token curl optional |
+| 4 | WebSocket foundation | ✅ done |
 | 5 | Core realtime messaging | ⬜ not started |
 | 6 | Frontend integration | ⬜ not started |
 | 7 | Redis & horizontal scaling | ⬜ not started |

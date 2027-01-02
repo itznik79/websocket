@@ -7,7 +7,7 @@
 
 ## Current status
 
-- **Active phase:** Phase 2 ✅ complete & verified. Awaiting go-ahead for Phase 3 (Clerk auth).
+- **Active phase:** Phase 4 ✅ complete & browser-verified. Next: Phase 5 (core realtime messaging).
 - **Completed phases:**
   - P1 — monorepo scaffold, FastAPI `/healthz`, Next.js dark landing page, Docker Compose, docs.
   - P2 — SQLAlchemy 2.0 async models (8 tables, finalized schema w/ `pair_key`), `app/db.py`
@@ -18,8 +18,31 @@
   web `:3000`. Infra left running via `docker compose`.
 - **DB workflow:** edit `app/models.py` → `uv run alembic revision --autogenerate -m "..."` →
   review → `uv run alembic upgrade head`. Tests need Postgres up (they hit the real DB, rollback).
-- **Next up (P3 — Clerk auth):** user must create a Clerk app and provide `pk_...` + `sk_...` keys.
-  Then: verify Clerk token (REST + handshake), user upsert, channel/membership + DM CRUD, authz guards.
+- **Clerk FE (pulled forward from P6):** ✅ built & verified running. `@clerk/nextjs` v7 —
+  `proxy.ts` (protects `/chat`, uses `req.nextUrl.pathname` not the deprecated `createRouteMatcher`),
+  `<ClerkProvider>` in layout (inside `<body>`), server `Header` with `<UserButton>`, hosted
+  `/sign-in` + `/sign-up`, protected `/chat` placeholder. Verified: `/`→200, `/sign-in`→200 (SignIn
+  renders), `/chat`→307 redirect to sign-in. `tsc` clean.
+- **ENV = SINGLE ROOT `.env`** (user decision). Both apps read ONE file at repo root; NO per-app
+  `.env`. Backend: `app/config.py` `_ROOT_ENV = parents[3]/.env`. Frontend: `next.config.ts` loads it
+  via `dotenv` (NEXT_PUBLIC_* get inlined; secrets stay server-side). Template: root `.env.example`.
+  Clerk app = `shining-sunbeam-3960`; issuer `https://shining-sunbeam-3960.clerk.accounts.dev`
+  (`CLERK_ISSUER` in `.env`, for backend token verify).
+- **P3 backend auth ✅:** `app/auth.py` (JWKS verify + lazy user upsert + `get_current_user`),
+  `app/authz.py` (member/participant guards + DM get-or-create via `pair_key`), `app/schemas.py`,
+  `app/routers/{me,channels,conversations}.py` wired at `/api`. Slug user-provided (409 on dup).
+  9 tests pass (4 DB + 5 API, auth overridden + savepoint rollback), ruff clean. Live-checked:
+  missing/garbage token → 401. Manual real-token curl recipe in `docs/TESTING_DEPLOYMENT.md`.
+  Webhook user-sync deferred until backend is deployed (needs public URL).
+- **P4 WebSocket foundation ✅:** `app/socket.py` (AsyncServer, connect handshake w/ Clerk verify +
+  upsert, disconnect, `channel:join/leave`, `dm:open`, `ping:test`), mounted as
+  `socket_app = ASGIApp(sio, other_asgi_app=app)` → run `uvicorn app.main:socket_app`. WebSocket-only
+  transport. 11 tests pass (4 DB + 5 API + 2 socket). Browser-verified with real token: connect +
+  ping (`you: Nikhil`) + authorized join + forbidden join. No messaging/presence yet.
+- **Next up (P5 — core realtime messaging):** `message:send` (validate → authz → **persist to
+  Postgres before ack** → `message:ack` with canonical id → broadcast `message:new` to the room),
+  `clientMsgId` dedupe, channel + DM history via REST cursor pagination. Single-node (Redis fan-out
+  is P7).
 
 > Update this block after every phase: move the finished phase to "Completed", bump "Active phase",
 > note anything that deviated from the plan.

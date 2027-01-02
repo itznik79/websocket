@@ -6,12 +6,15 @@ REST routers, Clerk auth, and the Socket.IO gateway — all wired through this f
 
 from contextlib import asynccontextmanager
 
+import socketio
 from fastapi import FastAPI, Response, status
 from fastapi.middleware.cors import CORSMiddleware
 
 from app.config import Settings, get_settings
 from app.db import check_db, dispose_engine
 from app.logging import configure_logging, get_logger
+from app.routers import channels, conversations, me
+from app.socket import create_socket_server
 
 logger = get_logger(__name__)
 
@@ -60,7 +63,17 @@ def create_app() -> FastAPI:
             return {"status": "unavailable", "db": "down"}
         return {"status": "ok", "db": "up"}
 
+    app.include_router(me.router)
+    app.include_router(channels.router)
+    app.include_router(conversations.router)
+
     return app
 
 
 app = create_app()
+
+# Socket.IO is mounted as an ASGI wrapper around the FastAPI app: Socket.IO serves /socket.io/*,
+# FastAPI serves everything else, and FastAPI's lifespan still runs through the wrapper.
+# Run the combined app with: uvicorn app.main:socket_app
+sio = create_socket_server()
+socket_app = socketio.ASGIApp(sio, other_asgi_app=app)

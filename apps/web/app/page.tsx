@@ -1,3 +1,4 @@
+import Link from "next/link";
 import BackendStatus from "./BackendStatus";
 
 const PHASES = [
@@ -28,6 +29,16 @@ export default function Home() {
           toward 100k+ concurrent connections. This is the Phase&nbsp;1 scaffold; the chat interface
           arrives in Phase&nbsp;6.
         </p>
+
+        <div>
+          <Link
+            href="/chat"
+            className="inline-flex items-center gap-2 rounded-xl bg-[--color-accent] px-5 py-2.5 font-medium text-white shadow-lg shadow-indigo-500/20 transition hover:opacity-90"
+          >
+            Open chat →
+          </Link>
+          <p className="mt-2 text-sm text-gray-500">Requires sign-in (protected by Clerk).</p>
+        </div>
       </div>
 
       <div className="rounded-2xl border border-[--color-border] bg-[--color-surface]/50 p-6 backdrop-blur">
